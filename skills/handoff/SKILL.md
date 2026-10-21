@@ -67,6 +67,7 @@ Two copies that drift apart silently are worse than one inconvenient copy.
 2. **Check freshness before trusting it:**
    - If the file ends with a `Resumed:` line, another session already consumed it. Say so, don't act on its next step, and ask whether to resume anyway or write a new one.
    - If `updated` is more than 7 days old, say so up front: the state has probably moved.
+   - If an item says another session is still watching or running something, that session owns it. Check whether it is still alive (in the Claude desktop app, `mcp__ccd_session_mgmt__list_sessions`; elsewhere, ask the user) before redoing it. Alive → leave the item to it and say so; gone → treat the item as unverified and take it over.
 3. **Verify against reality.** Run what `## How to verify` says, plus `git status --short` if there is a repo. If the disk contradicts the handoff (files it says were edited aren't, tests it calls green fail, the branch doesn't exist, a blocker no longer applies), say so before touching anything. A stale handoff taken at face value is worse than none.
 4. **Summarize, don't dump.** You are rebuilding context for yourself, not making the user reread what they wrote. Reply in 5–8 lines: goal, where it stopped, what's next, what's blocked.
 5. **Propose the first next step and wait for a go-ahead.** If the user's invocation already said to continue ("resume and keep going", "seguí"), and verification in step 3 passed, execute it directly.
@@ -82,6 +83,7 @@ Remember the path: the next `/handoff` in this session saves there.
 1. **Reread the conversation since the last change of topic.** Every item must trace back to something that actually happened in the session. Don't invent.
 2. **Read the existing file if there is one** — you are updating, not starting over. A trailing `Resumed:` line is dropped on rewrite.
 3. **Rewrite the state sections** with today's real state, add a new entry to the session log, and rotate it (see below).
+   If this session still has background work running (a log watch, a CI wait, a long command), stop it, or keep it and write under **In progress** that this session still owns it, naming the session (its title, plus its id when the host exposes one) and what it is waiting for. Otherwise the next session redoes work that is still running here and finishing on its own.
 4. **If you are overwriting an existing handoff, show the delta first**: 3–5 bullets like "next steps: closed 2, added 1" / "the auth blocker: resolved, removing it". Write only after the user's go-ahead. Overwriting a continuity file without showing what changed is the fastest way to lose the user's trust. A first-time file is written directly.
 5. **Write with the file-writing tool**, not a shell heredoc: shells mangle backslashes in Windows paths and `$` in content.
 6. **Name the session** with the `title` you just wrote (see *Session title* below), so the session list says what this session was about.
