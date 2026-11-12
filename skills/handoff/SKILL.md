@@ -86,14 +86,14 @@ Remember the path: the next `/handoff` in this session saves there.
    If this session still has background work running (a log watch, a CI wait, a long command), stop it, or keep it and write under **In progress** that this session still owns it, naming the session (its title, plus its id when the host exposes one) and what it is waiting for. Otherwise the next session redoes work that is still running here and finishing on its own.
 4. **If you are overwriting an existing handoff, show the delta first**: 3–5 bullets like "next steps: closed 2, added 1" / "the auth blocker: resolved, removing it". Write only after the user's go-ahead. Overwriting a continuity file without showing what changed is the fastest way to lose the user's trust. A first-time file is written directly.
 5. **Write with the file-writing tool**, not a shell heredoc: shells mangle backslashes in Windows paths and `$` in content.
-6. **Name the session** with the `title` you just wrote (see *Session title* below), so the session list says what this session was about.
+6. **Name the session after the work it did**, so the session list says what this session was about. Do **not** use the frontmatter `title`: by now it names the *next* task, and it belongs to the session that loads the handoff. Build the title from this session's newest log entry, same shape (`<project> — <what was done, ≤6 words>`), and pass it as `title` (see *Session title* below).
 7. **Close with three lines**, in the user's language: where each copy ended up, what it contains in one sentence, and that it's safe to `/clear` now — invoking this same skill again in the new session (with the exact command the user typed, e.g. `/handoff-ledger:handoff`) picks it up.
 
 Never run `/clear` yourself: it's the user's command.
 
 ### Session title
 
-In the Claude desktop app the tool is `mcp__ccd_session_mgmt__set_session_title`, called with `session_id: "self"` and `title` set to the frontmatter `title` exactly as written. It is normally a deferred tool: load it first with `ToolSearch` (`select:mcp__ccd_session_mgmt__set_session_title`), then call it. On other hosts, look for an equivalent session-rename tool the same way.
+In the Claude desktop app the tool is `mcp__ccd_session_mgmt__set_session_title`, called with `session_id: "self"` and the `title` each mode gives: on LOAD, the frontmatter `title` exactly as written; on SAVE, the title of the work this session did. It is normally a deferred tool: load it first with `ToolSearch` (`select:mcp__ccd_session_mgmt__set_session_title`), then call it. On other hosts, look for an equivalent session-rename tool the same way.
 
 Only if no such tool exists after searching, or the call fails or is declined, continue without comment.
 
