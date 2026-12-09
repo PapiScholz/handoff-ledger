@@ -40,6 +40,8 @@ Applies whenever you can write to the real project directory: Claude Code on a l
 
 The root is the git top level if there is one (`git rev-parse --show-toplevel`), otherwise the working directory.
 
+**Inside a linked git worktree, the root is the main checkout, not the worktree.** Detect it: `git rev-parse --git-dir` differs from `git rev-parse --git-common-dir`. The main checkout is the parent of the absolute common dir (`git rev-parse --path-format=absolute --git-common-dir`). The next session usually opens there, and the worktree may be removed with its session. Some hosts isolate a worktree session and refuse writes outside it: then write `HANDOFF.md` at the worktree root, and in the closing lines give the user one copy command to the main checkout's root, in their shell's syntax. On LOAD inside a worktree, read the main checkout's copy as well as the worktree's, and use the newer `updated`.
+
 Never put it under `.claude/`: Claude Code treats that directory as protected, so every write there asks the user for approval and fails outright in non-interactive sessions. A handoff left at `<root>/.claude/HANDOFF.md` by an older version is still read on LOAD; on the next SAVE, write `<root>/HANDOFF.md` and tell the user in one line that the old file can be deleted (don't delete it yourself).
 
 **2. Google Drive** — folder `Claude Handoffs/`, file `HANDOFF-<slug>.md`
