@@ -1,6 +1,6 @@
 {
   "name": "handoff-ledger",
-  "description": "Handoff Ledger plugin for Claude",
+  "description": "Save a project's working state to a HANDOFF.md before /clear and resume it in the next Claude session.",
   "owner": {
     "name": "Ezequiel Scholz",
     "url": "https://github.com/PapiScholz"

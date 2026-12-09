@@ -1,6 +1,6 @@
 ---
 name: handoff
-description: Saves and restores a project's continuity file (HANDOFF.md) so work can jump from one Claude session to the next without losing context — before a /clear, when the context window fills up, at the end of the day, or when switching between Claude Code, Cowork and Claude chat. Use it whenever the user says "/handoff", "handoff", "hand off", "save the context", "save state", "pick up where we left off", "resume", "where were we", "continue from yesterday", or the Spanish equivalents "guardá el contexto", "cortemos acá", "se me llena el contexto", "cerramos por hoy", "retomá el handoff", "seguí donde quedamos", "dónde quedamos", "retomemos". Also use it when a fresh session opens by naming a project the user was already working on, to look for its handoff before answering.
+description: Saves and restores a project's continuity file (HANDOFF.md) so work survives a /clear, a full context window or a switch between Claude Code, Cowork and Claude chat. Use it when the user says "/handoff", "save the context", "save state", "pick up where we left off", "where were we", "guardá el contexto", "cortemos acá", "se me llena el contexto", "cerramos por hoy", "retomá el handoff", "seguí donde quedamos" or "dónde quedamos". Not for résumés/CVs or other uses of the word "resume".
 ---
 
 # Handoff Ledger
@@ -58,7 +58,7 @@ With neither filesystem nor Drive, emit the file as a Markdown code block for th
 
 Two copies that drift apart silently are worse than one inconvenient copy.
 
-- **On save:** write to location 1 and, if Drive is also available, mirror the same content there. Confirm in one line where each copy ended up.
+- **On save:** write to location 1. If Drive is also available, mirror there **only with the user's consent**: the first time, ask once ("also keep a copy in Drive, `Claude Handoffs/`? The file may hold project details, and the repo might not be yours") and record the answer in the frontmatter as `drive_mirror: yes` or `no`. If the file already says `yes`, mirror without asking; if `no`, don't mirror and don't ask again. Confirm in one line where each copy ended up.
 - **On load:** if both exist, compare the `updated` field in the frontmatter, use the newer one, and tell the user about the difference — they need to know a copy fell behind.
 
 ---
@@ -67,13 +67,13 @@ Two copies that drift apart silently are worse than one inconvenient copy.
 
 1. **Read the whole file.** If it doesn't exist in any location, say so and offer SAVE.
 2. **Check freshness before trusting it:**
-   - If the file ends with a `Resumed:` line, another session already consumed it. Say so, don't act on its next step, and ask whether to resume anyway or write a new one.
+   - If the file ends with a `Resumed:` line, another session may have already consumed it. If the user invoked `/handoff resume` or `/handoff load` explicitly, or says the earlier load failed, treat it as live and load it normally. Otherwise say so, don't act on its next step, and ask whether to resume anyway or write a new one.
    - If `updated` is more than 7 days old, say so up front: the state has probably moved.
    - If an item says another session is still watching or running something, that session owns it. Check whether it is still alive (in the Claude desktop app, `mcp__ccd_session_mgmt__list_sessions`; elsewhere, ask the user) before redoing it. Alive → leave the item to it and say so; gone → treat the item as unverified and take it over.
 3. **Verify against reality.** Run what `## How to verify` says, plus `git status --short` if there is a repo. If the disk contradicts the handoff (files it says were edited aren't, tests it calls green fail, the branch doesn't exist, a blocker no longer applies), say so before touching anything. A stale handoff taken at face value is worse than none.
 4. **Summarize, don't dump.** You are rebuilding context for yourself, not making the user reread what they wrote. Reply in 5–8 lines: goal, where it stopped, what's next, what's blocked.
 5. **Propose the first next step and wait for a go-ahead.** If the user's invocation already said to continue ("resume and keep going", "seguí"), and verification in step 3 passed, execute it directly.
-6. **Stamp consumption.** Append one line `Resumed: <YYYY-MM-DD HH:mm>` at the end of the file with an edit, never a rewrite. It lets the next session tell a live handoff from a used one. Never delete the file: if the resume goes wrong, it's all that's left to try again.
+6. **Stamp consumption.** Append one line `Resumed: <YYYY-MM-DD HH:mm>` at the end of the file with an edit, never a rewrite; if a `Resumed:` line is already there, replace it instead of adding a second one. It lets the next session tell a live handoff from a used one. If `HANDOFF.md` is tracked by git (`git ls-files --error-unmatch HANDOFF.md`), the stamp dirties the working tree: say so in one line. Never delete the file: if the resume goes wrong, it's all that's left to try again.
 7. **Name the session.** Set the session title to the handoff's `title` field, verbatim (see *Session title* below). Don't skip this step because the tool isn't in your visible tool list: it usually arrives deferred.
 
 Remember the path: the next `/handoff` in this session saves there.
@@ -85,7 +85,7 @@ Remember the path: the next `/handoff` in this session saves there.
 1. **Reread the conversation since the last change of topic.** Every item must trace back to something that actually happened in the session. Don't invent.
 2. **Read the existing file if there is one** — you are updating, not starting over. A trailing `Resumed:` line is dropped on rewrite.
 3. **Rewrite the state sections** with today's real state, add a new entry to the session log, and rotate it (see below).
-   If this session still has background work running (a log watch, a CI wait, a long command), stop it, or keep it and write under **In progress** that this session still owns it, naming the session (its title, plus its id when the host exposes one) and what it is waiting for. Otherwise the next session redoes work that is still running here and finishing on its own.
+   If this session still has background work running (a log watch, a CI wait, a long command), ask the user whether to stop it. Don't stop it unasked. If they say to keep it, or you can't ask, write under **In progress** that this session still owns it, naming the session (its title, plus its id when the host exposes one) and what it is waiting for. Otherwise the next session redoes work that is still running here and finishing on its own.
 4. **If you are overwriting an existing handoff, show the delta first**: 3–5 bullets like "next steps: closed 2, added 1" / "the auth blocker: resolved, removing it". Write only after the user's go-ahead. Overwriting a continuity file without showing what changed is the fastest way to lose the user's trust. A first-time file is written directly.
 5. **Write with the file-writing tool**, not a shell heredoc: shells mangle backslashes in Windows paths and `$` in content.
 6. **Name the session after the work it did**, so the session list says what this session was about. Do **not** use the frontmatter `title`: by now it names the *next* task, and it belongs to the session that loads the handoff. Build the title from this session's newest log entry, same shape (`<project> — <what was done, ≤6 words>`), and pass it as `title` (see *Session title* below).
@@ -116,8 +116,9 @@ slug: <slug>
 title: <project> — <current task, ≤6 words>
 updated: <YYYY-MM-DD HH:mm ±hh:mm>
 surface: <claude-code | cowork | chat>
+drive_mirror: <yes | no | omit if Drive is not available>
 locations:
-  - <path or location of every known copy>
+  - <HANDOFF.md relative to the repo root, or drive:Claude Handoffs/HANDOFF-<slug>.md; never an absolute user path>
 ---
 
 # HANDOFF — <Project name>
